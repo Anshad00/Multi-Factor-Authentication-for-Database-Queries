@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MFA App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container wide">
+        <div class="header-actions">
+            <h2 style="margin: 0;">Query Dashboard</h2>
+            <p>Welcome, <b>{{ session['username'] }}</b> | <a href="/logout">Logout</a></p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="flashes">
+            {% for category, message in messages %}
+              <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/dashboard">
+            <label>Enter Database Query</label>
+            <textarea name="query" rows="4" placeholder="SELECT * FROM users;" required>{{ query }}</textarea>
+            <button type="submit">Execute Query</button>
+        </form>
+
+        {% if error %}
+            <ul class="flashes">
+                <li class="error" style="margin-top: 1rem;"><b>Database Error:</b> {{ error }}</li>
+            </ul>
+        {% endif %}
+
+        {% if result %}
+            <hr>
+            <h3>Execution Results</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for col in columns %}
+                                <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in result %}
+                            <tr>
+                                {% for col in columns %}
+                                    <td>{{ row[col] }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+
+        {% if users_preview %}
+            <hr>
+            <h3>Live Source: 'users' Table</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for col in users_preview_cols %}
+                                <th>{{ col }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in users_preview %}
+                            <tr>
+                                {% for col in users_preview_cols %}
+                                    <td>{{ row[col] }}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

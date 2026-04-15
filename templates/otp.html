@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Verification - MFA App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>MFA Required</h2>
+        
+        <div class="alert-box">
+            <p><b>Wait!</b> The query you submitted is flagged as <b>sensitive</b>.</p>
+            <p><i>Pending Query:</i><br><code>{{ session['pending_query'] }}</code></p>
+        </div>
+        
+        <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.95rem; line-height: 1.5;">
+            To proceed, please check the terminal/console running your Flask server. An OTP has been successfully generated for your session.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="flashes">
+            {% for category, message in messages %}
+              <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/otp">
+            <label>Authentication Code</label>
+            <input type="text" name="otp" placeholder="000000" required autocomplete="off" autofocus>
+            
+            <button type="submit">Verify & Execute Query</button>
+        </form>
+        
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="/dashboard">Cancel Action</a>
+        </div>
+    </div>
+</body>
+</html>
